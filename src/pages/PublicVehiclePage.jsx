@@ -174,11 +174,13 @@ function PublicVehiclePage() {
         ],
       ]
       : [
-        ['Daily rate', vehicle.dailyRateKES ? formatKsh(vehicle.dailyRateKES) : 'Request a Quote'],
-        ['Weekly rate', vehicle.weeklyRateKES ? formatKsh(vehicle.weeklyRateKES) : 'Request a Quote'],
-        ['Monthly rate', vehicle.monthlyRateKES ? formatKsh(vehicle.monthlyRateKES) : 'Request a Quote'],
+        ['Daily rate', vehicle.dailyRateKES != null && vehicle.dailyRateKES !== '' ? formatKsh(vehicle.dailyRateKES) : 'Request a Quote'],
+        ['Weekly rate', vehicle.weeklyRateKES != null && vehicle.weeklyRateKES !== '' ? formatKsh(vehicle.weeklyRateKES) : 'Request a Quote'],
+        ['Monthly rate', vehicle.monthlyRateKES != null && vehicle.monthlyRateKES !== '' ? formatKsh(vehicle.monthlyRateKES) : 'Request a Quote'],
         ['Availability', availability],
         ['Engine', vehicle.engine],
+        ['Transmission', vehicle.transmission],
+        ['Fuel type', vehicle.fuelType],
         ['Seating', vehicle.seats],
       ]
   ).filter(([, value]) => value != null && value !== '')
@@ -196,10 +198,10 @@ function PublicVehiclePage() {
           </div>
           <strong className="public-vehicle-detail__price">
             {isSales
-              ? vehicle.priceKES
+              ? vehicle.priceKES != null
                 ? formatKsh(vehicle.priceKES)
                 : 'Request a Quote'
-              : vehicle.dailyRateKES
+              : vehicle.dailyRateKES != null && vehicle.dailyRateKES !== ''
                 ? `${formatKsh(vehicle.dailyRateKES)} / day`
                 : 'Request a Quote'}
           </strong>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Plane, CalendarDays, PartyPopper, BriefcaseBusiness } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useInventory } from '../data/useInventory.js'
+import { formatKsh } from '../lib/format.js'
 import PublicLayout from '../components/layouts/PublicLayout.jsx'
 import VehicleImageTransition from '../components/vehicles/VehicleImageTransition.jsx'
 import './RentalExperiencePage.css'
@@ -8,31 +9,21 @@ import './RentalExperiencePage.css'
 const services = [
   {
     title: 'Premium car hire',
-    headline: 'Arrive in comfort. Travel in distinction.',
     description:
-      'A considered collection of luxury SUVs and executive vehicles for weekend escapes, business engagements and exceptional everyday journeys.',
-    Icon: BriefcaseBusiness,
+      'Discover a carefully selected collection of premium vehicles for business travel, personal journeys and special occasions. Enjoy comfort, style and a refined driving experience with Al Masar.',
+    imageId: 'demo-rental-toyota-alphard-2022',
   },
   {
     title: 'Airport & executive transfers',
-    headline: 'A better arrival begins before you land.',
     description:
-      'Executive transport for airport pickups and important engagements, with chauffeur arrangements, flight coordination and personalised meet-and-assist subject to availability.',
-    Icon: Plane,
+      'Arrive with confidence. Our airport and executive transfer services are designed to make your journey smooth and comfortable, with professional coordination and priority meet-and-assist arrangements at Jomo Kenyatta International Airport (JKIA), subject to availability.',
+    imageId: 'demo-rental-mercedes-e350-2022',
   },
   {
-    title: 'Wedding transportation',
-    headline: 'Make your entrance unforgettable.',
+    title: 'Weddings & events',
     description:
-      'Elegant vehicles for the couple and their guests, with coordinated arrivals and a premium journey designed around the occasion.',
-    Icon: PartyPopper,
-  },
-  {
-    title: 'Events & special occasions',
-    headline: 'Exceptional journeys for exceptional occasions.',
-    description:
-      'Executive saloons, luxury SUVs and spacious passenger vehicles for corporate functions, private celebrations and VIP appearances.',
-    Icon: CalendarDays,
+      'Make every arrival memorable. Our collection of premium vehicles adds elegance and distinction to weddings, celebrations, corporate occasions and special events.',
+    imageId: 'demo-rental-toyota-vellfire-2016',
   },
 ]
 
@@ -41,6 +32,7 @@ function RentalExperiencePage() {
   const fleet = rentalFleet
     .filter((vehicle) => vehicle.publicationStatus === 'published')
     .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0))
+  const rentalById = new Map(rentalFleet.map((vehicle) => [vehicle.id, vehicle]))
 
   return (
     <PublicLayout>
@@ -75,28 +67,44 @@ function RentalExperiencePage() {
 
       <section className="rental-services" aria-labelledby="rental-services-heading">
         <div className="rental-section-heading">
-          <p>Rental services</p>
           <h2 id="rental-services-heading">Every journey, considered.</h2>
         </div>
         <div className="rental-services__grid">
-          {services.map(({ description, headline, Icon, title }, index) => (
-            <article className={`rental-service rental-service--${index + 1}`} key={title}>
-              <Icon aria-hidden="true" size={24} strokeWidth={1.5} />
-              <p>{title}</p>
-              <h3>{headline}</h3>
-              <p>{description}</p>
-              <a href="#rental-enquiry">
+          {services.map(({ description, imageId, title }, index) => {
+            const imageVehicle = rentalById.get(imageId)
+            const serviceImage = imageVehicle?.images?.[0]
+            const serviceImageAlt = imageVehicle
+              ? `${imageVehicle.year} ${imageVehicle.make} ${imageVehicle.model}`
+              : ''
+
+            return (
+              <article className={`rental-service rental-service--${index + 1}`} key={title}>
+                {serviceImage ? (
+                  <img
+                    alt={serviceImageAlt}
+                    className="rental-service__image"
+                    loading="lazy"
+                    src={serviceImage.src}
+                  />
+                ) : (
+                  <div aria-hidden="true" className="rental-service__image-placeholder" />
+                )}
+                <div className="rental-service__body">
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <a href="/#contact">
                 Enquire
                 <ArrowRight aria-hidden="true" size={16} />
-              </a>
-            </article>
-          ))}
+                  </a>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </section>
 
       <section className="rental-fleet" id="rental-fleet" aria-labelledby="rental-fleet-heading">
         <div className="rental-section-heading rental-section-heading--light">
-          <p>Explore our fleet</p>
           <h2 id="rental-fleet-heading">Luxury for the journey ahead.</h2>
         </div>
         {isLoading ? (
@@ -118,11 +126,44 @@ function RentalExperiencePage() {
                     </div>
                   )}
                   <div className="rental-fleet-card__body">
-                    <p>{vehicle.engine} · {vehicle.seats}</p>
-                    <h3><Link to={detailPath}>{name}</Link></h3>
-                    <div>
-                      <span>Request a Quote</span>
-                      <Link aria-label={`View ${name}`} to={detailPath}>
+                    <div className="rental-fleet-card__title">
+                      <h3><Link to={detailPath}>{name}</Link></h3>
+                      <span className={`rental-fleet-card__availability rental-fleet-card__availability--${vehicle.availabilityStatus}`}>
+                        {vehicle.availabilityStatus === 'maintenance'
+                          ? 'Under maintenance'
+                          : vehicle.availabilityStatus}
+                      </span>
+                    </div>
+                    <dl className="rental-fleet-card__specs">
+                      {[
+                        ['Engine', vehicle.engine],
+                        ['Fuel', vehicle.fuelType],
+                        ['Transmission', vehicle.transmission],
+                        ['Seats', vehicle.seats],
+                      ]
+                        .filter(([, value]) => value != null && value !== '')
+                        .map(([label, value]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                    </dl>
+                    <dl className="rental-fleet-card__rates">
+                      {[
+                        ['Daily', vehicle.dailyRateKES],
+                        ['Weekly', vehicle.weeklyRateKES],
+                        ['Monthly', vehicle.monthlyRateKES],
+                      ].map(([label, rate]) => (
+                        <div key={label}>
+                          <dt>{label}</dt>
+                          <dd>{rate != null && rate !== '' ? formatKsh(rate) : 'Request a Quote'}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="rental-fleet-card__action">
+                      <Link to={detailPath}>
+                        View rental details
                         <ArrowRight aria-hidden="true" size={18} />
                       </Link>
                     </div>
@@ -136,7 +177,6 @@ function RentalExperiencePage() {
 
       <section className="rental-process" aria-labelledby="rental-process-heading">
         <div className="rental-section-heading">
-          <p>How it works</p>
           <h2 id="rental-process-heading">A simple path to your next journey.</h2>
         </div>
         <ol className="rental-process__steps">
@@ -148,7 +188,6 @@ function RentalExperiencePage() {
 
       <section className="rental-editorial rental-editorial--airport" id="rental-enquiry">
         <div>
-          <p>Airport & executive</p>
           <h2>Arrive with time to spare.</h2>
           <p>
             From Jomo Kenyatta International Airport to your next engagement,
@@ -160,7 +199,6 @@ function RentalExperiencePage() {
 
       <section className="rental-editorial rental-editorial--occasion">
         <div>
-          <p>Weddings & celebrations</p>
           <h2>Every entrance should feel considered.</h2>
           <p>
             Coordinate the couple, guests and event programme with a vehicle

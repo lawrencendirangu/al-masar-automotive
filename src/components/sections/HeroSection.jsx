@@ -87,7 +87,10 @@ function HeroSection() {
           </ActionLink>
         </div>
       </div>
-      <figure className="hero__visual">
+      <figure
+        aria-label="A premium vehicle on the road"
+        className="hero__visual"
+      >
         <img
           alt=""
           aria-hidden="true"
@@ -111,10 +114,6 @@ function HeroSection() {
             <source src={heroVideo} type="video/mp4" />
           </video>
         )}
-        <figcaption className="hero__caption">
-          Representative footage, not a current vehicle listing. Location
-          unverified.
-        </figcaption>
       </figure>
     </section>
   )

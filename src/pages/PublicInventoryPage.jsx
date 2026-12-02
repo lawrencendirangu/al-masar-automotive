@@ -96,7 +96,7 @@ function PublicInventoryPage() {
                       <h2>
                         <Link to={link}>{vehicleName}</Link>
                       </h2>
-                      {availability && (
+                      {!isSales && availability && (
                         <span className="public-vehicle__status">
                           {availability === 'maintenance'
                             ? 'Under maintenance'
@@ -104,33 +104,56 @@ function PublicInventoryPage() {
                         </span>
                       )}
                     </div>
-                    <p className="public-vehicle__meta">
-                      {isSales
-                        ? [
-                            vehicle.mileage != null && `${vehicle.mileage} km`,
-                            vehicle.transmission,
-                            vehicle.fuelType,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')
-                        : availability || 'Availability to be confirmed'}
-                    </p>
+                    <dl className="public-vehicle__specs">
+                      {[
+                        ['Engine', vehicle.engine],
+                        ['Transmission', vehicle.transmission],
+                        ['Fuel', vehicle.fuelType],
+                        ['Seats', vehicle.seats],
+                        ...(isSales && vehicle.mileage != null
+                          ? [['Mileage', `${vehicle.mileage} km`]]
+                          : []),
+                      ]
+                        .filter(([, value]) => value != null && value !== '')
+                        .map(([label, value]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                    </dl>
                     {isSales && (
                       <p className="public-vehicle__seller">
                         Seller: {vehicle.ownerType === 'dealer' ? dealer?.name ?? 'Independent dealer' : 'Al Masar'}
                       </p>
                     )}
-                    <p className="public-vehicle__price">
+                    <p
+                      aria-label={isSales ? 'Selling price' : 'Rental rates'}
+                      className={`public-vehicle__price${isSales ? '' : ' public-vehicle__price--rates'}`}
+                    >
                       {isSales
-                        ? vehicle.priceKES
+                        ? vehicle.priceKES != null
                           ? formatKsh(vehicle.priceKES)
                           : 'Request a Quote'
-                        : vehicle.dailyRateKES
-                          ? `${formatKsh(vehicle.dailyRateKES)} / day`
-                          : 'Request a Quote'}
+                        : ['dailyRateKES', 'weeklyRateKES', 'monthlyRateKES'].map(
+                            (rateKey, index) => {
+                              const label = ['Daily', 'Weekly', 'Monthly'][index]
+                              const rate = vehicle[rateKey]
+                              return (
+                                <span className="public-vehicle__rate" key={rateKey}>
+                                  <span>{label}</span>
+                                  <strong>
+                                    {rate != null && rate !== ''
+                                      ? formatKsh(rate)
+                                      : 'Request a Quote'}
+                                  </strong>
+                                </span>
+                              )
+                            },
+                          )}
                     </p>
                     <Link className="public-vehicle__link" to={link}>
-                      View vehicle
+                      {isSales ? 'View vehicle details' : 'View rental details'}
                     </Link>
                   </div>
                 </article>

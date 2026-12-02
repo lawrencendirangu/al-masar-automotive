@@ -226,6 +226,7 @@
 }
 
 .admin-inline-button {
+  min-height: 36px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -360,7 +361,10 @@
 
 .admin-table-wrap {
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   background: #ffffff;
+  scrollbar-color: #b99762 #f4f2ed;
+  scrollbar-width: thin;
 }
 
 .admin-table {
@@ -392,11 +396,21 @@
   text-underline-offset: 3px;
 }
 
+.admin-table tbody tr:hover {
+  background: #f8f6f1;
+}
+
 .admin-table__actions {
   display: flex;
   align-items: center;
   gap: 12px;
   white-space: nowrap;
+}
+
+.admin-table__actions a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
 }
 
 .admin-vehicle-cell {
@@ -881,6 +895,7 @@
 
   .admin-topbar {
     min-height: 56px;
+    padding-inline: 20px;
   }
 
   .admin-topbar__actions {
@@ -892,12 +907,17 @@
   }
 
   .admin-content {
-    padding-top: 28px;
+    padding: 28px 20px 56px;
   }
 
   .admin-page-header {
     align-items: flex-start;
     flex-direction: column;
+    gap: 16px;
+  }
+
+  .admin-header-actions {
+    width: 100%;
   }
 
   .admin-detail-grid {
@@ -918,6 +938,21 @@
 
   .admin-panel__body {
     padding: 16px;
+  }
+
+  .admin-page-header h1,
+  .admin-page-title {
+    font-size: clamp(2.2rem, 10vw, 2.8rem);
+    overflow-wrap: anywhere;
+  }
+
+  .admin-header-actions > .admin-button,
+  .admin-form-actions > .admin-button {
+    flex: 1 1 100%;
+  }
+
+  .admin-form-actions > a.admin-button {
+    text-align: center;
   }
 
   .admin-local-notice {
